@@ -1,0 +1,40 @@
+# Decision log
+
+One entry per decision, newest last. Each entry: date, Context, Options, Decision,
+Why/Trade-off — at most 6 lines. Unknown rationale is marked `TODO: ask`.
+
+### 2026-11-09 — Raw data not versioned; labels and cache versioned
+- **Context:** Olist dataset is licensed CC BY-NC-SA 4.0 (~120 MB of CSVs); project will also produce labels and model-response cache.
+- **Options:** version all of `data/`; ignore all of `data/`; ignore only `data/raw/`.
+- **Decision:** ignore only `data/raw/`; version `data/labels/` and `data/cache/`.
+- **Why/Trade-off:** raw files are re-downloadable and not ours to redistribute; labels/cache: TODO: ask. Trade-off: repo grows with cache size.
+
+### 2026-11-09 — Kaggle token kept outside the project
+- **Context:** download needs a Kaggle credential; Kaggle now issues `KGAT_...` tokens instead of `kaggle.json`.
+- **Options:** token file inside the repo (ignored); token in `~/.kaggle/` or `KAGGLE_API_TOKEN` env var.
+- **Decision:** `~/.kaggle/access_token[.txt]` or `KAGGLE_API_TOKEN`; `access_token*`, `kaggle.json`, `.env` also in `.gitignore` as a safety net.
+- **Why/Trade-off:** a secret never lives in the working tree, so it cannot be committed by accident. Trade-off: each machine must be configured separately.
+
+### 2026-11-10 — Dedupe by review_id before any split
+- **Context:** 789 `review_id`s appear in 1,603 rows — same text and score, different `order_id`s.
+- **Options:** keep all rows; dedupe after splitting; dedupe before splitting.
+- **Decision:** `dedupe_reviews` keeps one row per `review_id` (all orders in `order_ids`) and `split_reviews` always calls it first; conflicting duplicates raise.
+- **Why/Trade-off:** otherwise the same review lands in train and test and inflates metrics. Trade-off: per-order information is collapsed into a list.
+
+### 2026-11-10 — Hash-based split instead of sklearn train_test_split
+- **Context:** need a train/test split with no leakage of the same review/text across sets.
+- **Options:** `sklearn.model_selection.train_test_split`; stable hash of a key per row.
+- **Decision:** SHA-256 of `seed:key`, mapped to [0, 1), compared with `test_size`.
+- **Why/Trade-off:** stable regardless of row order, new reviews do not move old ones, groups never straddle sets, no sklearn dependency. Trade-off: test fraction is approximate (30.3% on full data) and not stratified by score.
+
+### 2026-11-10 — Hash key = normalized text without accents (option b)
+- **Context:** among score 1–3 reviews with comment, 869 (6.08%) share their text with another `review_id` (above the 1% threshold); variants like `não recebi o produto` / `nao recebi o produto`.
+- **Options:** (a) lowercase + trimmed text; (b) (a) + strip accents + collapse inner whitespace, punctuation kept; (c) keep `review_id` as key.
+- **Decision:** (b), implemented as reusable `normalize_text`; reviews without text fall back to `review_id`.
+- **Why/Trade-off:** (b) also groups accent/spacing variants that (a) misses; (c) would leak identical texts. Keeping punctuation: TODO: ask. Trade-off: generic texts (e.g. `bom`, 78 reviews) all land on one side.
+
+### 2026-11-10 — Sealed test set with 30%
+- **Context:** `split_reviews` needs a default test size; the test set is used for final evaluation.
+- **Options:** TODO: ask (e.g. 20% / 30%; sealed vs. reusable test set).
+- **Decision:** `test_size=0.3` by default; test set is sealed — exploration and sampling use train only.
+- **Why/Trade-off:** 30%: TODO: ask. Sealed: TODO: ask (what "sealed" allows, and when it may be opened).
