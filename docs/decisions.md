@@ -7,7 +7,7 @@ Why/Trade-off — at most 6 lines. Unknown rationale is marked `TODO: ask`.
 - **Context:** Olist dataset is licensed CC BY-NC-SA 4.0 (~120 MB of CSVs); project will also produce labels and model-response cache.
 - **Options:** version all of `data/`; ignore all of `data/`; ignore only `data/raw/`.
 - **Decision:** ignore only `data/raw/`; version `data/labels/` and `data/cache/`.
-- **Why/Trade-off:** raw files are re-downloadable and not ours to redistribute; labels/cache: TODO: ask. Trade-off: repo grows with cache size.
+- **Why/Trade-off:** raw files are re-downloadable and not ours to redistribute. The gold set is the main asset and must be auditable; the cache lets anyone (and CI) run evaluation with no API key, no cost and identical results. Trade-off: repo grows, and the gold set contains Olist texts, so the README must credit Olist and cite CC BY-NC-SA 4.0.
 
 ### 2026-11-09 — Kaggle token kept outside the project
 - **Context:** download needs a Kaggle credential; Kaggle now issues `KGAT_...` tokens instead of `kaggle.json`.
@@ -31,34 +31,34 @@ Why/Trade-off — at most 6 lines. Unknown rationale is marked `TODO: ask`.
 - **Context:** among score 1–3 reviews with comment, 869 (6.08%) share their text with another `review_id` (above the 1% threshold); variants like `não recebi o produto` / `nao recebi o produto`.
 - **Options:** (a) lowercase + trimmed text; (b) (a) + strip accents + collapse inner whitespace, punctuation kept; (c) keep `review_id` as key.
 - **Decision:** (b), implemented as reusable `normalize_text`; reviews without text fall back to `review_id`.
-- **Why/Trade-off:** (b) also groups accent/spacing variants that (a) misses; (c) would leak identical texts. Keeping punctuation: TODO: ask. Trade-off: generic texts (e.g. `bom`, 78 reviews) all land on one side.
+- **Why/Trade-off:** (b) also groups accent/spacing variants that (a) misses; (c) would leak identical texts. Punctuation kept because normalization only finds repeated texts: stripping it is more aggressive and could merge texts with different meaning, and `???` / `!!!` carry signal. Trade-off: generic texts (e.g. `bom`, 78 reviews) all land on one side; `não recebi` and `não recebi.` count as distinct.
 
 ### 2026-11-10 — Sealed test set with 30%
 - **Context:** `split_reviews` needs a default test size; the test set is used for final evaluation.
-- **Options:** TODO: ask (e.g. 20% / 30%; sealed vs. reusable test set).
+- **Options:** 20% / 30% test; sealed vs. reusable test set.
 - **Decision:** `test_size=0.3`; labeled sample split into `data/labels/train.csv` / `test.csv`; only `train.csv` is read. `test.csv` is opened once, by `eval/evaluate.py --final`, after rules, prompts and threshold are frozen in a commit, and only with the user's explicit authorization.
-- **Why/Trade-off:** 30%: TODO: ask. Trade-off: no intermediate feedback from the test set; tuning relies on train only.
+- **Why/Trade-off:** with ~300 labels, 30% gives ~90 test examples (~13 per class), the minimum for per-class metrics to say anything; 20% would give ~60. No model is trained, so train only feeds rules and prompt examples and can be smaller. Trade-off: no intermediate feedback from the test set; tuning relies on train only.
 
 ### 2026-11-10 — Shipping-cost complaints stay in other_complaint
 - **Context:** in the 50-text train sample, 3/50 (6%) complain about shipping cost/options (#6, #30, #33).
 - **Options:** dedicated shipping class; keep in `other_complaint`.
 - **Decision:** keep in `other_complaint`; promote to its own class if it exceeds 8% in the 300-review labeling sample.
-- **Why/Trade-off:** low frequency so far (6%). Why 8% as threshold: TODO: ask. Trade-off: `other_complaint` mixes shipping with unrelated issues until then.
+- **Why/Trade-off:** low frequency so far (6%). 8% of 300 is 24 labels, ~7 in test: a practical minimum of examples, not a statistical cut-off. Trade-off: `other_complaint` mixes shipping with unrelated issues until then.
 
 ### 2026-11-10 — support_issue is a flag, not a class
 - **Context:** customers mention lack of response or pending refund alongside another problem (sample #10, #42, #46: wrong item, missing item, defect).
 - **Options:** a `support_issue` class in the single-label taxonomy; a boolean flag independent of the class.
 - **Decision:** boolean flag `support_issue`, set alongside the single class.
-- **Why/Trade-off:** TODO: ask. Trade-off: one more output to label and evaluate (precision/recall for the flag).
+- **Why/Trade-off:** lack of response and pending refund almost always come with another root cause; as a class it would compete with that cause on almost every row. Trade-off: one more column to label and evaluate (precision/recall for the flag).
 
 ### 2026-11-10 — not_as_described requires mention of listing/description/photo/info
 - **Context:** "not as expected" texts can mean a mismatch with the listing or plain disappointment with quality.
 - **Options:** any disappointment counts as `not_as_described`; only when the text mentions listing, description, photo or information given.
 - **Decision:** the latter; disappointment without that mention is `quality_or_damage`.
-- **Why/Trade-off:** TODO: ask. Trade-off: implicit listing mismatches (not stated) end up in `quality_or_damage`.
+- **Why/Trade-off:** almost every quality complaint is a frustrated expectation, so without the rule the two classes blur; a mention of the listing can be checked in the text itself. Trade-off: misleading listings the customer does not mention end up in `quality_or_damage`.
 
 ### 2026-11-10 — Everything versioned in English
 - **Context:** earlier convention was code in English and docs in Portuguese; skill folders were requested as `implementar-historia` / `revisar-pr`.
 - **Options:** keep docs and names in Portuguese; everything versioned in English (code, docs, skills, commits), conversation in Portuguese.
 - **Decision:** everything versioned in English; skills named `implement-story` and `review-pr`; `docs/exploration.md` and `README.md` to be translated later.
-- **Why/Trade-off:** TODO: ask. Trade-off: two existing docs are inconsistent until translated.
+- **Why/Trade-off:** English is the norm in tech repositories and the code is already in English; mixing languages hurts readability. Trade-off: review examples stay in Portuguese because the data is Portuguese; two existing docs are inconsistent until translated.
