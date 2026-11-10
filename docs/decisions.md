@@ -38,3 +38,21 @@ Why/Trade-off — at most 6 lines. Unknown rationale is marked `TODO: ask`.
 - **Options:** TODO: ask (e.g. 20% / 30%; sealed vs. reusable test set).
 - **Decision:** `test_size=0.3` by default; test set is sealed — exploration and sampling use train only.
 - **Why/Trade-off:** 30%: TODO: ask. Sealed: TODO: ask (what "sealed" allows, and when it may be opened).
+
+### 2026-11-10 — Shipping-cost complaints stay in other_complaint
+- **Context:** in the 50-text train sample, 3/50 (6%) complain about shipping cost/options (#6, #30, #33).
+- **Options:** dedicated shipping class; keep in `other_complaint`.
+- **Decision:** keep in `other_complaint`; promote to its own class if it exceeds 8% in the 300-review labeling sample.
+- **Why/Trade-off:** low frequency so far (6%). Why 8% as threshold: TODO: ask. Trade-off: `other_complaint` mixes shipping with unrelated issues until then.
+
+### 2026-11-10 — support_issue is a flag, not a class
+- **Context:** customers mention lack of response or pending refund alongside another problem (sample #10, #42, #46: wrong item, missing item, defect).
+- **Options:** a `support_issue` class in the single-label taxonomy; a boolean flag independent of the class.
+- **Decision:** boolean flag `support_issue`, set alongside the single class.
+- **Why/Trade-off:** TODO: ask. Trade-off: one more output to label and evaluate (precision/recall for the flag).
+
+### 2026-11-10 — not_as_described requires mention of listing/description/photo/info
+- **Context:** "not as expected" texts can mean a mismatch with the listing or plain disappointment with quality.
+- **Options:** any disappointment counts as `not_as_described`; only when the text mentions listing, description, photo or information given.
+- **Decision:** the latter; disappointment without that mention is `quality_or_damage`.
+- **Why/Trade-off:** TODO: ask. Trade-off: implicit listing mismatches (not stated) end up in `quality_or_damage`.
