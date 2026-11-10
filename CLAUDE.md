@@ -11,13 +11,14 @@ uv is not on PATH on this machine: always use `python -m uv`.
 ```bash
 python -m uv sync                                         # install deps
 python -m uv run python -m complaint_classifier.download  # dataset -> data/raw/
+python -m uv run python -m complaint_classifier.sample    # labeling sample (never overwrites)
 python -m uv run pytest                                   # tests
 python -m uv run ruff check . && python -m uv run ruff format .
 ```
 
 ## Layout
 
-- `src/complaint_classifier/`: package (`paths`, `download`, `text`, `dataset`, `exploration`)
+- `src/complaint_classifier/`: package (`paths`, `download`, `text`, `dataset`, `exploration`, `sampling`, `sample`)
 - `tests/`: pytest; `eval/`: evaluation (`eval/evaluate.py`, to be created)
 - `notebooks/`: `# %%` scripts; `docs/`: PRD, decisions, findings
 - `data/raw/`: Kaggle CSVs, git-ignored (CC BY-NC-SA 4.0)

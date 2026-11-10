@@ -62,3 +62,27 @@ Why/Trade-off — at most 6 lines. Unknown rationale is marked `TODO: ask`.
 - **Options:** keep docs and names in Portuguese; everything versioned in English (code, docs, skills, commits), conversation in Portuguese.
 - **Decision:** everything versioned in English; skills named `implement-story` and `review-pr`; `docs/exploration.md` and `README.md` to be translated later.
 - **Why/Trade-off:** English is the norm in tech repositories and the code is already in English; mixing languages hurts readability. Trade-off: review examples stay in Portuguese because the data is Portuguese; two existing docs are inconsistent until translated.
+
+### 2026-11-10 — Labeling sample drawn from all score 1–3 reviews, not train only
+- **Context:** `data/labels/sample.csv` (300 distinct texts) is labeled first and split into `train.csv` / `test.csv` by `split_reviews` afterwards (rule 3).
+- **Options:** sample from the train split only; sample from all deduplicated score 1–3 reviews with comment.
+- **Decision:** all score 1–3 reviews with comment (13,555 distinct normalized texts).
+- **Why/Trade-off:** sampling from train only would leave the later test split empty. Trade-off: 2 texts were already read in the 50-text exploration sample; the hash split keeps both in train.
+
+### 2026-11-10 — n_reviews counts review_ids sharing the normalized text
+- **Context:** each sampled row stands for one normalized text that may appear under several reviews (`bom`: 78).
+- **Options:** count within score 1–3 reviews with comment; count across all reviews.
+- **Decision:** number of distinct `review_id`s with that normalized text among deduplicated score 1–3 reviews with comment.
+- **Why/Trade-off:** TODO: ask. Trade-off: the same text with score 4–5 is not counted.
+
+### 2026-11-10 — Representative review = smallest review_id
+- **Context:** a normalized text shared by several reviews needs one `review_id`, `score` and `text` in the sample.
+- **Options:** smallest `review_id`; random member; most frequent score.
+- **Decision:** smallest `review_id`; `text` kept verbatim (not normalized).
+- **Why/Trade-off:** deterministic and independent of row order. Trade-off: if members disagree on score, `score` shows only the representative's.
+
+### 2026-11-10 — Uniform sample of distinct texts, seed 42
+- **Context:** pick 300 of 13,555 distinct texts for labeling.
+- **Options:** uniform over distinct texts; stratified by score.
+- **Decision:** uniform, `seed=42`. Real distribution: score 1 = 168 (56.0%), 2 = 54 (18.0%), 3 = 78 (26.0%); population 60.8 / 15.0 / 24.2%.
+- **Why/Trade-off:** score proportions follow the population. Trade-off: rare classes get few examples; the file is never overwritten once created (labels are protected).
