@@ -36,8 +36,8 @@ Why/Trade-off — at most 6 lines. Unknown rationale is marked `TODO: ask`.
 ### 2026-11-10 — Sealed test set with 30%
 - **Context:** `split_reviews` needs a default test size; the test set is used for final evaluation.
 - **Options:** TODO: ask (e.g. 20% / 30%; sealed vs. reusable test set).
-- **Decision:** `test_size=0.3` by default; test set is sealed — exploration and sampling use train only.
-- **Why/Trade-off:** 30%: TODO: ask. Sealed: TODO: ask (what "sealed" allows, and when it may be opened).
+- **Decision:** `test_size=0.3`; labeled sample split into `data/labels/train.csv` / `test.csv`; only `train.csv` is read. `test.csv` is opened once, by `eval/evaluate.py --final`, after rules, prompts and threshold are frozen in a commit, and only with the user's explicit authorization.
+- **Why/Trade-off:** 30%: TODO: ask. Trade-off: no intermediate feedback from the test set; tuning relies on train only.
 
 ### 2026-11-10 — Shipping-cost complaints stay in other_complaint
 - **Context:** in the 50-text train sample, 3/50 (6%) complain about shipping cost/options (#6, #30, #33).
@@ -56,3 +56,9 @@ Why/Trade-off — at most 6 lines. Unknown rationale is marked `TODO: ask`.
 - **Options:** any disappointment counts as `not_as_described`; only when the text mentions listing, description, photo or information given.
 - **Decision:** the latter; disappointment without that mention is `quality_or_damage`.
 - **Why/Trade-off:** TODO: ask. Trade-off: implicit listing mismatches (not stated) end up in `quality_or_damage`.
+
+### 2026-11-10 — Everything versioned in English
+- **Context:** earlier convention was code in English and docs in Portuguese; skill folders were requested as `implementar-historia` / `revisar-pr`.
+- **Options:** keep docs and names in Portuguese; everything versioned in English (code, docs, skills, commits), conversation in Portuguese.
+- **Decision:** everything versioned in English; skills named `implement-story` and `review-pr`; `docs/exploration.md` and `README.md` to be translated later.
+- **Why/Trade-off:** TODO: ask. Trade-off: two existing docs are inconsistent until translated.
