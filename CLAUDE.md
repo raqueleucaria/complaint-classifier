@@ -30,7 +30,7 @@ python -m uv run ruff check . && python -m uv run ruff format .
 
 - Everything versioned is in English: code, docs, skills, commit messages.
   Only the conversation with the user is in Portuguese.
-- `docs/exploration.md` and `README.md` are still in Portuguese; to be translated later.
+- `notebooks/01_exploration.py` (cell titles and printed output) is still in Portuguese; to be translated later.
 - Conventional Commits.
 
 ## Rules

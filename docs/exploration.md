@@ -1,58 +1,58 @@
-# Exploração inicial
+# Initial exploration
 
-Script: `notebooks/01_exploration.py` · Fonte: `data/raw/olist_order_reviews_dataset.csv`
-(download de 2026-11-09, `olistbr/brazilian-ecommerce`).
+Script: `notebooks/01_exploration.py` · Source: `data/raw/olist_order_reviews_dataset.csv`
+(downloaded 2026-11-09, `olistbr/brazilian-ecommerce`).
 
-Critério de "tem comentário": `review_comment_message` não nulo e não vazio após remover espaços.
+"Has a comment" criterion: `review_comment_message` is not null and not empty after stripping whitespace.
 
-## Visão geral
+## Overview
 
-- Total de avaliações (linhas): **99.224**
-- Com comentário escrito: **40.950** (41,3%)
+- Total reviews (rows): **99,224**
+- With a written comment: **40,950** (41.3%)
 
-## Comentários por nota
+## Comments per score
 
-| Nota | Total | Com comentário | % com comentário |
+| Score | Total | With comment | % with comment |
 |---|---:|---:|---:|
-| 1 | 11.424 | 8.744 | 76,5% |
-| 2 | 3.151 | 2.145 | 68,1% |
-| 3 | 8.179 | 3.556 | 43,5% |
-| 4 | 19.142 | 5.970 | 31,2% |
-| 5 | 57.328 | 20.535 | 35,8% |
+| 1 | 11,424 | 8,744 | 76.5% |
+| 2 | 3,151 | 2,145 | 68.1% |
+| 3 | 8,179 | 3,556 | 43.5% |
+| 4 | 19,142 | 5,970 | 31.2% |
+| 5 | 57,328 | 20,535 | 35.8% |
 
-Notas baixas são muito mais comentadas: 3 em cada 4 avaliações nota 1 têm texto.
+Low scores are commented much more often: 3 in 4 score-1 reviews have text.
 
-## Nota 1 a 3 com comentário
+## Score 1 to 3 with comment
 
-**14.445** avaliações — é o universo mais provável de reclamações e o ponto de partida
-natural para rotulagem.
+**14,445** reviews — the most likely universe of complaints and the natural starting
+point for labeling.
 
-## `review_id` duplicado
+## Duplicated `review_id`
 
-- **789** `review_id` aparecem mais de uma vez, somando **1.603** linhas.
-- Em todos os 789 casos o texto do comentário é o mesmo e os `order_id` são diferentes.
-- O par (`review_id`, `order_id`) é único.
+- **789** `review_id`s appear more than once, adding up to **1,603** rows.
+- In all 789 cases the comment text is the same and the `order_id`s differ.
+- The (`review_id`, `order_id`) pair is unique.
 
-Interpretação: a mesma avaliação foi associada a mais de um pedido do mesmo cliente,
-e não são registros corrompidos.
+Interpretation: the same review was linked to more than one order from the same customer;
+these are not corrupted records.
 
-**Implicação:** para o classificador, a unidade deve ser o `review_id` (deduplicar
-antes de rotular e de separar treino/teste). Caso contrário, o mesmo texto pode cair
-nos dois conjuntos e inflar as métricas.
+**Implication:** for the classifier, the unit must be the `review_id` (dedupe before
+labeling and before the train/test split). Otherwise the same text can land in both
+sets and inflate the metrics.
 
-## Textos idênticos com `review_id` diferentes (nota 1 a 3 com comentário)
+## Identical texts under different `review_id`s (score 1 to 3 with comment)
 
-Medição feita após deduplicar por `review_id`, com texto normalizado apenas por
-minúsculas e espaços aparados nas pontas.
+Measured after deduplicating by `review_id`, with text normalized only by lowercasing
+and trimming leading/trailing whitespace.
 
-- 14.445 linhas → **14.286** `review_id` únicos → 13.603 textos distintos
-- **186** textos aparecem em mais de um `review_id`
-- **869** avaliações (**6,08%**) compartilham o texto com outra avaliação
-  (683, ou 4,78%, se contarmos só as cópias excedentes)
+- 14,445 rows → **14,286** unique `review_id`s → 13,603 distinct texts
+- **186** texts appear under more than one `review_id`
+- **869** reviews (**6.08%**) share their text with another review
+  (683, or 4.78%, counting only the excess copies)
 
-Top 10 textos mais repetidos (número de `review_id`):
+Top 10 most repeated texts (number of `review_id`s):
 
-| Avaliações | Texto |
+| Reviews | Text |
 |---:|---|
 | 78 | `bom` |
 | 61 | `não recebi o produto` |
@@ -65,13 +65,13 @@ Top 10 textos mais repetidos (número de `review_id`):
 | 17 | `recomendo` |
 | 16 | `ainda não recebi` |
 
-**Decisão:** como passa de 1%, o split usa o texto normalizado como chave do hash, para
-que textos idênticos fiquem sempre do mesmo lado. A normalização (`normalize_text`)
-também remove acentos e colapsa espaços internos, unindo variantes como
-`não recebi o produto` / `nao recebi o produto`; a pontuação é mantida. Avaliações sem
-comentário usam o `review_id` como chave.
+**Decision:** since it exceeds 1%, the split uses the normalized text as the hash key, so
+identical texts always land on the same side. Normalization (`normalize_text`) also
+strips accents and collapses inner whitespace, merging variants such as
+`não recebi o produto` / `nao recebi o produto`; punctuation is kept. Reviews without
+a comment use the `review_id` as the key.
 
-**Observação: nota baixa nem sempre significa reclamação.** Textos como `bom`,
-`muito bom`, `boa`, `recomendo` e `ok` aparecem entre os mais frequentes em notas 1 a 3.
-A nota é um sinal ruidoso: o rótulo de reclamação deve vir do texto (rotulagem manual
-ou regras), e não ser derivado diretamente da nota.
+**Note: a low score does not always mean a complaint.** Texts such as `bom`,
+`muito bom`, `boa`, `recomendo` and `ok` are among the most frequent in scores 1 to 3.
+The score is a noisy signal: the complaint label must come from the text (hand labeling
+or rules), not be derived directly from the score.

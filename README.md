@@ -1,64 +1,64 @@
 # complaint-classifier
 
-Classificador de reclamações a partir das avaliações de clientes do
+Complaint classifier for customer reviews from the
 [Brazilian E-Commerce Public Dataset by Olist](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce).
 
-## Estrutura
+## Layout
 
-| Pasta | Conteúdo |
+| Folder | Contents |
 |---|---|
-| `src/complaint_classifier/` | código do pacote (download, exploração, classificador) |
-| `notebooks/` | exploração em scripts `.py` com células `# %%` (abrem como notebook no VS Code/PyCharm) |
-| `eval/` | avaliação da qualidade do classificador (métricas, conjuntos rotulados) |
-| `tests/` | testes automatizados (`pytest`) |
-| `docs/` | decisões e achados do projeto |
-| `data/raw/` | dataset original baixado do Kaggle — **não versionado** |
-| `data/labels/` | rótulos manuais — versionado |
-| `data/cache/` | cache de respostas dos modelos — versionado |
+| `src/complaint_classifier/` | package code (download, exploration, classifier) |
+| `notebooks/` | exploration as `.py` scripts with `# %%` cells (open as notebooks in VS Code/PyCharm) |
+| `eval/` | classifier quality evaluation (metrics, labeled sets) |
+| `tests/` | automated tests (`pytest`) |
+| `docs/` | project decisions and findings |
+| `data/raw/` | original dataset downloaded from Kaggle — **not versioned** |
+| `data/labels/` | hand labels — versioned |
+| `data/cache/` | model response cache — versioned |
 
-Convenção: código e nomes de arquivos em inglês; documentos em português.
+Convention: everything versioned (code, docs, skills, commit messages) is in English.
 
-## Configuração
+## Setup
 
-Requer [uv](https://docs.astral.sh/uv/).
+Requires [uv](https://docs.astral.sh/uv/).
 
 ```bash
 uv sync
 ```
 
-### Credenciais do Kaggle
+### Kaggle credentials
 
-Gere um token em *Kaggle → Settings → API → Create New Token*. O Kaggle agora entrega
-um token no formato `KGAT_...` (não mais o `kaggle.json`). Use **uma** das opções:
+Create a token at *Kaggle → Settings → API → Create New Token*. Kaggle now issues
+a token in the `KGAT_...` format (no longer `kaggle.json`). Use **one** of these options:
 
-- salve o token em `~/.kaggle/access_token` (ou `access_token.txt`) —
-  no Windows: `C:\Users\<usuário>\.kaggle\access_token.txt`;
-- ou defina a variável de ambiente `KAGGLE_API_TOKEN` com o token
-  (ou com o caminho de um arquivo que o contenha).
+- save the token to `~/.kaggle/access_token` (or `access_token.txt`) —
+  on Windows: `C:\Users\<user>\.kaggle\access_token.txt`;
+- or set the `KAGGLE_API_TOKEN` environment variable to the token
+  (or to the path of a file containing it).
 
-O formato antigo continua aceito: `~/.kaggle/kaggle.json` ou as variáveis
-`KAGGLE_USERNAME` e `KAGGLE_KEY`. O script mostra de onde a credencial foi lida, nunca o valor.
+The legacy format is still accepted: `~/.kaggle/kaggle.json` or the
+`KAGGLE_USERNAME` and `KAGGLE_KEY` variables. The script shows where the credential was read from, never its value.
 
-Nunca versione o token (`access_token*`, `kaggle.json` e `.env` estão no `.gitignore`).
+Never version the token (`access_token*`, `kaggle.json` and `.env` are in `.gitignore`).
 
-## Uso
+## Usage
 
 ```bash
-# baixa o dataset para data/raw/
+# download the dataset to data/raw/
 uv run python -m complaint_classifier.download
 
-# exploração: comentários por nota, nota 1-3 com comentário, review_id duplicado
+# exploration: comments per score, score 1-3 with comment, duplicated review_id
 uv run python notebooks/01_exploration.py
 
-# testes e lint
+# tests and lint
 uv run pytest
 uv run ruff check .
 ```
 
-## Licença do dataset
+## Dataset license
 
-O dataset é disponibilizado pela Olist sob a licença
-[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/)
-(atribuição, uso não comercial, compartilhamento pela mesma licença).
-Os arquivos originais não são redistribuídos neste repositório; rótulos e
-dados derivados versionados aqui seguem a mesma licença.
+The dataset is made available by Olist under the
+[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) license
+(attribution, non-commercial, share-alike).
+The original files are not redistributed in this repository; labels and
+derived data versioned here follow the same license.
