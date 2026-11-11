@@ -73,7 +73,7 @@ Why/Trade-off — at most 6 lines. Unknown rationale is marked `TODO: ask`.
 - **Context:** each sampled row stands for one normalized text that may appear under several reviews (`bom`: 78).
 - **Options:** count within score 1–3 reviews with comment; count across all reviews.
 - **Decision:** number of distinct `review_id`s with that normalized text among deduplicated score 1–3 reviews with comment.
-- **Why/Trade-off:** TODO: ask. Trade-off: the same text with score 4–5 is not counted.
+- **Why/Trade-off:** that is the universe the classifier processes. For now it is informational only; if time allows, also report metrics weighted by real traffic. Not used to prioritize labeling, so the random draw stays unbiased. Trade-off: the same text with score 4–5 is not counted.
 
 ### 2026-11-10 — Representative review = smallest review_id
 - **Context:** a normalized text shared by several reviews needs one `review_id`, `score` and `text` in the sample.
